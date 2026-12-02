@@ -19,24 +19,24 @@ if [[ "${CROSS_TRIPLE}" =~ ^x86_64.*$ ]] \
 fi
 
 if [[ "${SYSROOT}" =~ ^.*-mingw.*$ ]]; then
-  {
-    if [[ "${SYSROOT}" =~ ^$(uname -m)-.*$ ]]; then
-      executables=(
-        "dlltool"
-        "gendef"
-        "genidl"
-        "genpeimg"
-        "widl"
-        "windmc"
-        "windres"
-      )
-
-      mkdir -p ${SYSROOT}/bin;
-      for x in "${executables[@]}"; do
-        mv "tmp/bin/${CROSS_TRIPLE}-${x}" "${SYSROOT}/bin/${x}"
-      done
-    fi
-  }
+#  {
+#    if [[ "${SYSROOT}" =~ ^$(uname -m)-.*$ ]]; then
+#      executables=(
+#        "dlltool"
+#        "gendef"
+#        "genidl"
+#        "genpeimg"
+#        "widl"
+#        "windmc"
+#        "windres"
+#      )
+#
+#      mkdir -p ${SYSROOT}/bin;
+#      for x in "${executables[@]}"; do
+#        mv "tmp/bin/${CROSS_TRIPLE}-${x}" "${SYSROOT}/bin/${x}"
+#      done
+#    fi
+#  }
   {
     libraries=(
       "libatomic.a"
@@ -59,10 +59,14 @@ if [[ "${SYSROOT}" =~ ^.*-mingw.*$ ]]; then
       "libgcc_eh.a"
     )
 
-    mkdir -p ${SYSROOT}/usr/lib/gcc/${CROSS_TRIPLE}/${CXX_VERSION}; \
-      mv  tmp/lib/gcc/${CROSS_TRIPLE}/${CXX_VERSION}/*.o   "${SYSROOT}/usr/lib/gcc/${CROSS_TRIPLE}/${CXX_VERSION}"
+    mkdir -p ${SYSROOT}/usr/lib/gcc/${CROSS_TRIPLE}/${CXX_VERSION}
+    if [[ "${SYSROOT}" =~ ^x86_64-.*$ ]]; then
+      mv  tmp/lib/gcc/${CROSS_TRIPLE}/${CXX_VERSION}/*.o   "${SYSROOT}/usr/lib"
+    fi
     for x in "${libraries[@]}"; do
-      mv "tmp/lib/gcc/${CROSS_TRIPLE}/${CXX_VERSION}/${x}" "${SYSROOT}/usr/lib/gcc/${CROSS_TRIPLE}/${CXX_VERSION}"
+      if [ -e "tmp/lib/gcc/${CROSS_TRIPLE}/${CXX_VERSION}/${x}" ]; then
+        mv "tmp/lib/gcc/${CROSS_TRIPLE}/${CXX_VERSION}/${x}" "${SYSROOT}/usr/lib/gcc/${CROSS_TRIPLE}/${CXX_VERSION}"
+      fi
     done
   }
 elif [[ "${SYSROOT}" =~ ^.*-linux-.*$ ]]; then
@@ -186,7 +190,9 @@ elif [[ "${SYSROOT}" =~ ^.*-linux-.*$ ]]; then
     mkdir -p ${SYSROOT}/usr/lib/gcc/${CROSS_TRIPLE}/${CXX_VERSION}; \
       mv  tmp/lib/gcc/${CROSS_TRIPLE}/${CXX_VERSION}/*.o   "${SYSROOT}/usr/lib/gcc/${CROSS_TRIPLE}/${CXX_VERSION}"
     for x in "${libraries[@]}"; do
-      mv "tmp/lib/gcc/${CROSS_TRIPLE}/${CXX_VERSION}/${x}" "${SYSROOT}/usr/lib/gcc/${CROSS_TRIPLE}/${CXX_VERSION}"
+      if [ -e "tmp/lib/gcc/${CROSS_TRIPLE}/${CXX_VERSION}/${x}" ]; then
+        mv "tmp/lib/gcc/${CROSS_TRIPLE}/${CXX_VERSION}/${x}" "${SYSROOT}/usr/lib/gcc/${CROSS_TRIPLE}/${CXX_VERSION}"
+      fi
     done
   }
 fi
